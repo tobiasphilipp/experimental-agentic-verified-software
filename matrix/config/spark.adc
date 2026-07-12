@@ -1,0 +1,9 @@
+--  Configuration pragmas for GNATprove and the build.
+--
+--  The TLS 1.3 core is single-task and IO-free, so it needs no tasking
+--  profile of its own.  We adopt Jorvik (Ada 2022) to stay consistent with the
+--  reused crypto-lib / pqc-composite-ca libraries and to permit the
+--  SPARK_Mode=>Off IO shell (GNAT.Sockets, Ada.Streams.Stream_IO) without
+--  Ravenscar's restrictions.
+pragma Profile (Jorvik);
+pragma Partition_Elaboration_Policy (Sequential);

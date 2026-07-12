@@ -1,0 +1,20 @@
+name = "ssh_server"
+description = ""
+version = "0.1.0-dev"
+
+authors = ["Your Name"]
+maintainers = ["Your Name <example@example.com>"]
+licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+website = ""
+tags = []
+
+executables = ["ssh_server"]
+
+[[depends-on]]
+sparklib = "^15.1.0"
+
+[[depends-on]]
+sparknacl = "^4.0.1"
+
+[[depends-on]]
+aunit = "^26.0.0"

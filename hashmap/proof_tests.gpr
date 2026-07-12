@@ -1,0 +1,37 @@
+--  Project for the proof + specification test (src/proof_tests.adb).
+--  Kept separate from hashmap.gpr so the main project's VC count tracks only
+--  the real map instances.  Prove with:
+--    gnatprove -P proof_tests.gpr -j4 --no-inlining --no-loop-unrolling \
+--              --level=2 --report=all -u proof_tests
+
+with "sparklib";
+
+project Proof_Tests
+is
+
+   for Languages use ("Ada");
+   for Object_Dir use "out";
+   --  A Main constrains analysis to proof_tests' closure (as hashmap.gpr does
+   --  with main.adb); without it gprbuild tries to compile every SPARKlib unit,
+   --  including formal containers that do not resolve in this install.
+   for Main use ("proof_tests.adb");
+
+   for Source_Dirs use ("src");
+   --  Restrict to exactly the proof-test's dependency closure
+   --  (proof_tests -> hash_maps -> pools).  The other files in src/
+   --  (allocators, bitmap_sets, test, ...) transitively pull SPARK formal
+   --  containers that do not resolve in this install and are irrelevant here.
+   for Source_Files use
+     ("proof_tests.adb", "hash_maps.ads", "hash_maps.adb",
+      "pools.ads", "pools.adb");
+
+   package Compiler is
+      for Switches ("Ada") use
+        ("-gnatwa", "-gnatw.X", "-gnaty-S", "-Wno-inline", "-gnatwe")
+        & ("-gnatp")
+        & ("-gnat2022")
+        & ("-gnatwJ");
+      for Local_Configuration_Pragmas use "gnat.adc";
+   end Compiler;
+
+end Proof_Tests;

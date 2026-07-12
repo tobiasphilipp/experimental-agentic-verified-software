@@ -1,0 +1,31 @@
+--  AUnit test harness for the SPARK.Network.TLS core.
+--
+--  Compiles the protocol sources (../src) together with the test cases under
+--  src/, linking the reused crypto and certificate libraries.  The IO shell
+--  lives in ../tools and is not part of this project.  Run via the repo
+--  Makefile (`make test`), which puts AUnit on GPR_PROJECT_PATH
+--  (/opt/gnat/share/gpr).
+
+with "aunit";
+with "../../pqc-composite-ca/crypto_fast.gpr";
+with "../../pqc-composite-ca/pqc_composite_ca.gpr";
+
+project TLS_Tests is
+   for Languages use ("Ada");
+   for Source_Dirs use ("../src", "../../json/src", "src");
+   for Excluded_Source_Files use ("spark.ads");
+   for Object_Dir use "obj";
+   for Exec_Dir use "bin";
+   for Main use ("test_runner.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnata", "-gnatW8", "-O0", "-g",
+         "-gnatec=" & TLS_Tests'Project_Dir
+                    & "../../crypto-lib/config/runtime_assert.adc");
+   end Compiler;
+
+   package Builder is
+      for Global_Configuration_Pragmas use "../config/spark.adc";
+   end Builder;
+end TLS_Tests;

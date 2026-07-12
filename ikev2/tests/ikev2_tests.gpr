@@ -1,0 +1,25 @@
+--  AUnit test harness for the IKEv2 SPARK core.
+--
+--  Compiles the protocol sources (../src, minus the IO main) together with the
+--  test cases under src/, linking the reused crypto and certificate libraries.
+--  Run via the repo Makefile (`make test`), which puts AUnit on
+--  GPR_PROJECT_PATH (/opt/gnat/share/gpr).
+
+with "aunit";
+with "../../pqc-composite-ca/crypto_fast.gpr";
+with "../../pqc-composite-ca/pqc_composite_ca.gpr";
+
+project IKEv2_Tests is
+   for Languages use ("Ada");
+   for Source_Dirs use ("../src", "src");
+   for Excluded_Source_Files use ("ikev2_run.adb");
+   for Object_Dir use "obj";
+   for Exec_Dir use "bin";
+   for Main use ("test_runner.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnata", "-gnatW8", "-O0", "-g",
+         "-gnatec=" & IKEv2_Tests'Project_Dir & "../../crypto-lib/config/runtime_assert.adc");
+   end Compiler;
+end IKEv2_Tests;

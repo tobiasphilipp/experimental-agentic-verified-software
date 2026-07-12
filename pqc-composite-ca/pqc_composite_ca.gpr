@@ -1,0 +1,60 @@
+--  Composite-PQC (ML-DSA-65 + Ed25519) X.509 chain verifier — proven library.
+--  Reuses the AoRTE-proven SPARK.Crypto primitives (ML-DSA, Ed25519, SHA-2);
+--  this project adds the DER/X.509 parser, the composite combiner, and chain
+--  verification, all in SPARK_Mode and proved to zero unproved checks.
+
+with "crypto_fast.gpr";
+
+library project Pqc_Composite_Ca is
+   for Languages use ("Ada");
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj";
+   for Library_Name use "pqc_composite_ca";
+   for Library_Dir use "lib";
+   for Library_Kind use "static";
+
+   --  Assertion profile (mirrors crypto-lib's SPARK_CRYPTO_ASSERT).  "proof"
+   --  (default) keeps ghost/contract execution under -gnata for tests and for
+   --  gnatprove; "runtime" ignores it (runtime_assert.adc), which strips the
+   --  ghost code so the library can be checked / deployed without a secondary
+   --  stack (see the Makefile muen-check target).
+   --  "muen" = the runtime profile restricted to the deployable proven core:
+   --  it additionally drops the SPARK_Mode=>Off platform glue (filesystem audit
+   --  log, cert-DB store, HTTP server), which uses OS file/socket I/O and so is
+   --  inherently secondary-stack-bound and never ships on a Muen-style runtime.
+   type Assert_Mode_T is ("proof", "runtime", "muen");
+   Assert_Mode : Assert_Mode_T := external ("PQC_ASSERT", "proof");
+
+   Base_Switches := ("-gnat2022", "-gnatVa", "-gnatW8", "-O2");
+
+   case Assert_Mode is
+      when "muen" =>
+         for Excluded_Source_Files use
+           ("spark-certificates-http-server.ads",
+            "spark-certificates-http-server.adb",
+            "spark-certificates-audit-store.ads",
+            "spark-certificates-audit-store.adb",
+            "spark-certificates-cert_db-store.ads",
+            "spark-certificates-cert_db-store.adb");
+      when others =>
+         null;
+   end case;
+
+   package Compiler is
+      case Assert_Mode is
+         when "proof" =>
+            for Default_Switches ("Ada") use Base_Switches & ("-gnata");
+         when "runtime" | "muen" =>
+            for Default_Switches ("Ada") use Base_Switches &
+              ("-gnatec=" & Pqc_Composite_Ca'Project_Dir & "runtime_assert.adc");
+      end case;
+   end Compiler;
+
+   --  GNATprove-only: select the Jorvik tasking profile so the protected
+   --  shared cache and worker pool can be analysed (SPARK RM 9(2)).  The
+   --  tools/tests build projects do NOT reference this file, so the deployed
+   --  binaries are unconstrained by the profile.
+   package Builder is
+      for Global_Configuration_Pragmas use "spark.adc";
+   end Builder;
+end Pqc_Composite_Ca;

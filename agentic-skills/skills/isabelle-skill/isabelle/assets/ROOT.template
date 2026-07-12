@@ -1,0 +1,15 @@
+(* Session definition. Build with:  isabelle build -d . <SessionName>
+   - Parent session provides a prebuilt heap: use "HOL" (default) or a heavier
+     parent like "HOL-Analysis" so its lemmas are available and precompiled.
+   - `sessions` lists sibling sessions you import theories from (incl. AFP
+     entries, once the AFP component is registered — see sessions_build.md).
+   - `theories` lists the .thy files IN THIS session, in dependency order.        *)
+
+session "My_Session" = "HOL" +
+  description \<open>One line describing what this session formalizes.\<close>
+  sessions
+    "HOL-Library"          (* example: gives access to HOL-Library.Multiset etc. *)
+  theories
+    My_Theory
+(*  document_files
+      "root.tex"           (* uncomment to build a PDF via `isabelle build -o document` *) *)

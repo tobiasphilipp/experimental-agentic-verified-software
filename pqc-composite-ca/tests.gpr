@@ -1,0 +1,17 @@
+with "aunit";
+with "pqc_composite_ca.gpr";
+
+project Tests is
+   for Source_Dirs use ("tests", "support");
+   for Object_Dir use "obj/tests";
+   for Exec_Dir use "bin";
+   for Main use ("test_runner.adb");
+
+   package Compiler is
+      --  No -gnata here: the withed SPARK.Crypto carries heavy quantified loop
+      --  invariants whose runtime evaluation makes ML-DSA verify take minutes.
+      --  Contracts are discharged by proof (make proof-check); the test binary
+      --  keeps default language checks (array bounds etc.) for catching bugs.
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnatW8", "-O2");
+   end Compiler;
+end Tests;

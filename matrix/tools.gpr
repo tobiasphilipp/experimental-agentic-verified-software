@@ -1,0 +1,25 @@
+--  Executables built on top of the SPARK.Network.TLS library.
+--
+--  tls_run.adb is the single SPARK_Mode=>Off IO shell (sockets + file IO);
+--  everything it calls is in the proven library.
+
+with "spark_network_tls.gpr";
+
+project Tools is
+   for Languages use ("Ada");
+   for Source_Dirs use ("tools");
+   for Object_Dir use "obj/tools";
+   for Exec_Dir use "bin";
+   for Main use ("tls_run.adb", "https_run.adb", "matrix_run.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatW8", "-O2",
+         "-gnatec=" & Tools'Project_Dir
+                    & "../crypto-lib/config/runtime_assert.adc");
+   end Compiler;
+
+   package Builder is
+      for Global_Configuration_Pragmas use "config/spark.adc";
+   end Builder;
+end Tools;

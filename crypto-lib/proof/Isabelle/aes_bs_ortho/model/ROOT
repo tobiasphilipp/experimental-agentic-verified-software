@@ -1,0 +1,6 @@
+session Ortho_Model_Check = HOL +
+  options [document = false]
+  sessions
+    "HOL-Library"
+  theories
+    Ortho_Model

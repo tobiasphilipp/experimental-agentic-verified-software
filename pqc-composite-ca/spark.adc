@@ -1,0 +1,14 @@
+--  Configuration pragmas for GNATprove ONLY (referenced from
+--  pqc_composite_ca.gpr's Builder package, not from the tools/tests builds).
+--
+--  SPARK RM 9(2) requires a tasking profile before GNATprove will analyse any
+--  protected object or task.  We use Jorvik (Ada 2022) rather than Ravenscar so
+--  the SPARK_Mode=>Off IO shell may keep Ada.Calendar and heap allocation
+--  (Unbounded_String), which Ravenscar forbids.  The concurrency that actually
+--  matters -- the worker pool and the shared DB cache -- is Jorvik-compliant:
+--  static library-level tasks (no task allocator, no task hierarchy), one
+--  protected startup barrier, and a protected shared cache.  This lets
+--  GNATprove prove the shared cache (SPARK.Certificates.HTTP.Cache) race-free and
+--  AoRTE, while leaving the unprovable socket/file IO in SPARK_Mode=>Off.
+pragma Profile (Jorvik);
+pragma Partition_Elaboration_Policy (Sequential);

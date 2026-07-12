@@ -1,0 +1,17 @@
+--  Runtime build profile for SPARK.Crypto.
+--
+--  The library carries heavy *functional-correctness* contracts (ghost value
+--  models, e.g. To_Fp, Val, and modular-exponentiation Fp_Pow) that exist to be
+--  discharged by gnatprove, NOT to be executed.  In particular Curve25519.Inv's
+--  postcondition  To_Fp(Inv'Result) = Fp_Pow(To_Fp(A), p-2)  would, if executed
+--  under -gnata, evaluate Fp_Pow with an exponent ~2**255 — a non-terminating
+--  recursion.  Such logic functions are proved symbolically and must not run.
+--
+--  Hence runtime / test / tool binaries disable *contract execution* with this
+--  policy.  Language-defined runtime checks (overflow, range, index — from the
+--  default checking mode, NOT -gnatp) remain ON, so AoRTE defence-in-depth is
+--  preserved; the behaviour validated by the KAT harnesses is unchanged.
+--
+--  The proof build (gnatprove, scenario SPARK_CRYPTO_ASSERT=proof) does NOT
+--  apply this file, so every contract is analysed and proved as usual.
+pragma Assertion_Policy (Ignore);

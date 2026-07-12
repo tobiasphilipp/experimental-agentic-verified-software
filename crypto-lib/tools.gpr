@@ -1,0 +1,34 @@
+with "spark_crypto.gpr";
+
+project Tools is
+   for Source_Dirs use ("tools");
+   for Object_Dir use "obj/tools";
+   for Exec_Dir use "bin";
+   for Main use
+     ("ml_dsa_acvp.adb",
+      "ml_kem_acvp.adb",
+      "ml_kem_demo.adb",
+      "frodo_selftest.adb",
+      "crypto_selftest.adb",
+      "crypto_bench.adb",
+      "pqc_bench.adb",
+      "lms_kat.adb",
+      "xmss_kat.adb",
+      "lms_xcheck.adb",
+      "xmss_xcheck.adb",
+      "x25519_kat.adb",
+      "ed25519_kat.adb",
+      "aes_gcm_kat.adb",
+      "hmac_kat.adb",
+      "aes_ctr_kat.adb",
+      "aes_bs_kat.adb",
+      "aes_bs_fuzz.adb",
+      "curve_model_axioms_check.adb",
+      "pack_probe.adb",
+      "frodo_kat.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnata", "-gnatVa", "-gnatW8", "-O2");
+   end Compiler;
+end Tools;

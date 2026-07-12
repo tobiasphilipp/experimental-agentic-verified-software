@@ -1,0 +1,26 @@
+--  The SPARK.Crypto sources compiled WITHOUT -gnata.  The upstream
+--  crypto-lib/spark_crypto.gpr builds with assertions enabled, whose
+--  quantified loop invariants make ML-DSA verification take minutes at run
+--  time.  Those contracts are discharged by proof, so the executable test/tool
+--  binaries link this assertion-free build for usable speed.  (Proof still runs
+--  against the upstream project; this gpr is only for building binaries.)
+
+library project Crypto_Fast is
+   for Languages use ("Ada");
+   for Source_Dirs use ("../crypto-lib/src");
+   for Object_Dir use "obj/crypto_fast";
+   for Library_Name use "crypto_fast";
+   for Library_Dir use "lib/crypto_fast";
+   for Library_Kind use "static";
+
+   --  Mirror crypto-lib's "runtime" profile: ignore the logic-only assertion
+   --  contracts (some are non-executable, and some would not even resolve at
+   --  compile time, e.g. Sha256_Digest_Cong's congruence postcondition).
+   --  Language-defined runtime checks stay on; proof still runs against the
+   --  upstream project where every contract is analysed.
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatW8", "-O2",
+         "-gnatec=" & Crypto_Fast'Project_Dir & "../crypto-lib/config/runtime_assert.adc");
+   end Compiler;
+end Crypto_Fast;

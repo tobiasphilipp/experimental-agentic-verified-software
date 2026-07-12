@@ -1,0 +1,3 @@
+00[CFG] /home/tobias/agent-secunet-example/container/work/ikev2/tests/interop/run/strongswan.conf:7: syntax error, unexpected ., expecting : or '{' or '='
+00[CFG] invalid config file '/home/tobias/agent-secunet-example/container/work/ikev2/tests/interop/run/strongswan.conf'
+00[LIB] abort initialization due to invalid configuration

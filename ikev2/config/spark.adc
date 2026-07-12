@@ -1,0 +1,8 @@
+--  Configuration pragmas for GNATprove and the build.
+--
+--  The IKEv2 core is single-task and IO-free, so it needs no tasking profile.
+--  We adopt Jorvik (Ada 2022) to stay consistent with the reused
+--  pqc-composite-ca library and to permit the SPARK_Mode=>Off IO shell
+--  (Ada.Calendar, GNAT.Sockets) without Ravenscar's restrictions.
+pragma Profile (Jorvik);
+pragma Partition_Elaboration_Policy (Sequential);

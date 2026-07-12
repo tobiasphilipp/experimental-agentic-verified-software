@@ -1,0 +1,44 @@
+--  SPARK.Network.TLS — a formally-verified TLS 1.3 (RFC 8446) implementation.
+--
+--  The protocol, crypto glue, and state machine live entirely in the SPARK
+--  fragment (src/spark-network-tls-*.ad?).  Only tools/tls_run.adb (the IO
+--  shell, a separate project) does sockets and file IO.
+--
+--  Reuses, WITHOUT modification:
+--    * SPARK.Crypto.*       — AES-GCM, HMAC-SHA256, SHA-256, X25519, Ed25519,
+--                             ML-KEM-768, Random_Bytes
+--                             (via ../pqc-composite-ca/crypto_fast.gpr)
+--    * SPARK.Certificates.* — DER / X.509 structural parser
+--                             (via ../pqc-composite-ca/pqc_composite_ca.gpr)
+
+with "../pqc-composite-ca/crypto_fast.gpr";
+with "../pqc-composite-ca/pqc_composite_ca.gpr";
+
+library project SPARK_Network_TLS is
+   for Languages use ("Ada");
+   --  Also compile the SPARK.JSON sources here (for the Matrix layer).  The
+   --  SPARK root comes from crypto-lib via crypto_fast, so json's own spark.ads
+   --  is excluded to avoid a duplicate library unit.
+   for Source_Dirs use ("src", "../json/src");
+   for Excluded_Source_Files use ("spark.ads");
+   for Object_Dir use "obj";
+   for Library_Name use "spark_network_tls";
+   for Library_Dir use "lib";
+   for Library_Kind use "static";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnata", "-gnatVa", "-gnatW8", "-O2",
+         "-gnatec=" & SPARK_Network_TLS'Project_Dir
+                    & "../crypto-lib/config/runtime_assert.adc");
+   end Compiler;
+
+   package Builder is
+      for Global_Configuration_Pragmas use "config/spark.adc";
+   end Builder;
+
+   package Prove is
+      for Proof_Switches ("Ada") use
+        ("--level=2", "--report=fail", "--no-inlining", "--no-loop-unrolling");
+   end Prove;
+end SPARK_Network_TLS;

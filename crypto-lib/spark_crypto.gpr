@@ -1,0 +1,42 @@
+--  SPARK.Crypto: a single formally-verified post-quantum cryptography library
+--  (ML-DSA, ML-KEM, FrodoKEM).  Every cryptographic primitive is native,
+--  verified-in-SPARK code; the only foreign code is the OS entropy source
+--  behind SPARK.Crypto.Random (Linux getrandom).  No OpenSSL, no C.
+
+project SPARK_Crypto is
+   for Languages use ("Ada");
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj";
+   for Library_Name use "spark_crypto";
+   for Library_Dir use "lib";
+   for Library_Kind use "static";
+
+   --  Build profile.  "runtime" (the default, used by every binary that LINKS
+   --  the library — tests, tools, bench, and downstream consumers) disables
+   --  execution of the formally-proved contracts, because some are logic-only
+   --  and non-executable (see config/runtime_assert.adc).  "proof" is selected
+   --  by the gnatprove targets (make proof-check) so all contracts are analysed.
+   --  NB: run gnatprove with -XSPARK_CRYPTO_ASSERT=proof, else it sees the
+   --  ignore policy and proves nothing.
+   type Assert_Mode_T is ("runtime", "proof");
+   Assert_Mode : Assert_Mode_T := external ("SPARK_CRYPTO_ASSERT", "runtime");
+
+   Base_Switches := ("-gnat2022", "-gnata", "-gnatVa", "-gnatW8", "-O2");
+
+   package Compiler is
+      case Assert_Mode is
+         when "runtime" =>
+            for Default_Switches ("Ada") use Base_Switches &
+              ("-gnatec=" & SPARK_Crypto'Project_Dir & "config/runtime_assert.adc");
+         when "proof" =>
+            for Default_Switches ("Ada") use Base_Switches;
+      end case;
+   end Compiler;
+
+   --  Manual/Isabelle proofs (netz/spark-isabelle-dist) live under proof/.
+   --  Currently: proof/Isabelle for ML_KEM.Lemma_Bit_At_Of_Byte (the byte/bit
+   --  indexing identity gnatprove cannot instantiate under --no-inlining).
+   package Prove is
+      for Proof_Dir use "proof";
+   end Prove;
+end SPARK_Crypto;

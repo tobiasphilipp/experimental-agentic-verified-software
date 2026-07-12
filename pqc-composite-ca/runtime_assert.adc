@@ -1,0 +1,13 @@
+--  Runtime / Muen build profile for SPARK.Certificates.
+--
+--  The library's ghost machinery (Span models, Valid_Spans / In_Buf predicates,
+--  the X509.Get slice helper used inside contracts, ...) exists to be discharged
+--  by gnatprove, not executed.  Disabling contract execution strips that ghost
+--  code from the generated binary, so a runtime build is free of the secondary
+--  stack those unconstrained-result helpers would otherwise need (see the
+--  muen-check target).  Language-defined run-time checks (overflow / range /
+--  index) stay ON -- only assertion/ghost execution is suppressed.
+--
+--  The proof build (gnatprove, scenario PQC_ASSERT=proof) does NOT apply this
+--  file, so every contract is analysed and proved as usual.
+pragma Assertion_Policy (Ignore);

@@ -1,0 +1,16 @@
+pragma Assertion_Policy 
+  (Static_Predicate     => Ignore,
+   Dynamic_Predicate    => Ignore,
+   Pre                  => Ignore,
+   Pre'Class            => Ignore,
+   Post                 => Ignore,
+   Post'Class           => Ignore,
+   Type_Invariant       => Ignore,
+   Type_Invariant'Class => Ignore,
+   Contract_Cases       => Ignore,
+   Ghost                => Ignore,
+   Invariant            => Ignore,
+   Invariant'Class      => Ignore,
+   Refined_Post         => Ignore,
+   Statement_Assertions => Ignore,
+   Initial_Condition    => Ignore);

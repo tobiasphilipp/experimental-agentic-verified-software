@@ -1,0 +1,16 @@
+with "pqc_composite_ca.gpr";
+
+--  Non-proven utilities: the composite-signed cert/chain fixture generator
+--  (links the crypto-lib SIGN side) and small demos.  These live OUTSIDE the
+--  proven library; gnatprove never analyses them.
+project Tools is
+   for Source_Dirs use ("tools", "support");
+   for Object_Dir use "obj/tools";
+   for Exec_Dir use "bin";
+   for Main use ("gen_chain.adb", "certtool.adb", "demo.adb", "httpd.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnata", "-gnatVa", "-gnatW8", "-O2");
+   end Compiler;
+end Tools;

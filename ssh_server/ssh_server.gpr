@@ -1,0 +1,43 @@
+with "config/ssh_server_config.gpr";
+with "../pqc-composite-ca/crypto_fast.gpr";
+project Ssh_Server is
+
+   for Source_Dirs use ("src/", "config/");
+   --  C is only the ssh_pty.c PTY/relay shim (forkpty); no OpenSSL.
+   for Languages use ("Ada", "C");
+
+   for Object_Dir use "obj/" & Ssh_Server_Config.Build_Profile;
+   for Create_Missing_Dirs use "True";
+   for Exec_Dir use "bin";
+   for Main use ("ssh_server.adb");
+
+   package Compiler is
+      --  -gnat2022 pins the Ada version explicitly (build_integrity: the compiler's default must
+      --  not be left to change semantics); the code uses Ada 2022 [] aggregates.  -gnateE keeps
+      --  symbolic exception info.
+      for Default_Switches ("Ada") use Ssh_Server_Config.Ada_Compiler_Switches & ("-gnateE", "-gnat2022");
+   end Compiler;
+
+   package Binder is
+      for Switches ("Ada") use ("-Es"); --  Symbolic traceback
+   end Binder;
+
+   package Prove is
+      --  The verified secure surface is THIS project's own trusted units. The crypto-lib
+      --  (spark_crypto.gpr) is a separately-verified dependency proved in its own repository;
+      --  --no-subprojects keeps GNATprove from re-analysing it here (its withed specs still
+      --  supply the contracts the vault relies on). So `gnatprove -P ssh_server.gpr` reflects
+      --  the SSH component's own proof status, not the library's.
+      for Proof_Switches ("Ada") use ("--no-subprojects");
+   end Prove;
+
+   package Linker is
+      --  forkpty(3) lives in libutil; no OpenSSL.
+      for Default_Switches ("Ada") use ("-lutil");
+   end Linker;
+
+   package Install is
+      for Artifacts (".") use ("share");
+   end Install;
+
+end Ssh_Server;

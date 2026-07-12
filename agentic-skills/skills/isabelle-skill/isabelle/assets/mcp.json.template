@@ -1,0 +1,11 @@
+{
+  "//": "Register the AutoCorrode I/R MCP server with Claude Code. Start the server first (scripts/start_ir_mcp.sh start), then open a fresh Claude Code session in this directory (or /mcp reconnect). Tools appear as mcp__i-r__connect, mcp__i-r__init, mcp__i-r__step, mcp__i-r__sledgehammer, mcp__i-r__find_theorems, ... Your first call MUST be mcp__i-r__connect with the token printed at startup (or set IR_AUTH_TOKEN so connect can read it).",
+  "mcpServers": {
+    "i-r": {
+      "type": "http",
+      "url": "http://127.0.0.1:9148/mcp",
+      "description": "Isabelle/REPL (I/R) — interactive Isabelle proof development",
+      "timeout": 300000
+    }
+  }
+}

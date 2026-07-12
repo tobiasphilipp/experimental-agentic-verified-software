@@ -1,0 +1,21 @@
+--  TIMECOP / Valgrind constant-time harness.  Recompiles the library sources
+--  with -O2 -g (optimized code + symbols) so Memcheck reports Ada source lines
+--  on a secret-dependent branch or memory access.  Separate from spark_crypto.gpr
+--  so the main library build is untouched.
+project CT_Timecop is
+   for Languages use ("Ada", "C");
+   for Source_Dirs use ("src", "ct");
+   for Object_Dir use "obj/ct";
+   for Exec_Dir use "bin";
+   for Main use ("ct_timecop.adb");
+
+   --  Release-mode build: -gnatp suppresses runtime checks and NO -gnata, so
+   --  the binary contains only the algorithm — not the SPARK contracts/checks
+   --  (which gnatprove discharges statically and a deployed build omits).  This
+   --  isolates *algorithmic* secret-dependent branches/accesses for TIMECOP.
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatp", "-gnatW8", "-O2", "-g");
+      for Default_Switches ("C") use ("-O2", "-g");
+   end Compiler;
+end CT_Timecop;
